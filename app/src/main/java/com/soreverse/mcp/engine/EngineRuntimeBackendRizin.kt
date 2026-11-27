@@ -762,11 +762,7 @@ private fun EngineRuntime.parseAxtCommand(command: String): Pair<Long, Boolean>?
  */
 private const val UNSAFE_DECOMPILER_PRINT = "UNSAFE_DECOMPILER_PRINT"
 
-private fun decompilerPrintBlocked(
-    command: String,
-    segment: String,
-    nativeMessage: String? = null
-): JSONObject = err(
+private fun decompilerPrintBlocked(command: String, segment: String, nativeMessage: String? = null): JSONObject = err(
     UNSAFE_DECOMPILER_PRINT,
     nativeMessage ?: (
         "`$segment` renders through Rizin's annotated-code printer, which reads a console " +
@@ -805,8 +801,7 @@ internal fun annotatedPrintSegment(command: String): String? {
  * Rizin commands that render annotated code: the ghidra group minus its JSON
  * (`pdgj`), statement (`pdg*`) and sleigh-listing (`pdgs*`) members.
  */
-private fun String.startsAnnotatedPrint(): Boolean =
-    startsWith("pdg") && this != "pdgj" && this != "pdg*" && !startsWith("pdgs")
+private fun String.startsAnnotatedPrint(): Boolean = startsWith("pdg") && this != "pdgj" && this != "pdg*" && !startsWith("pdgs")
 
 /** Ends the command word; `~` filter, `?` help and `$` eval never reach the printer. */
 private val WORD_BREAK = setOf(' ', '\t', '~', '?', '$')

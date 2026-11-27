@@ -95,7 +95,7 @@ class DecompilerPrintGuardTest {
             "s 0x1040;pdg", "s 0x1040; pdg", "s 0x1040;\tpdg",
             "s 0x1040\npdg", "s 0x1040\r\npdg", "pd 4;pdg",
             "  pdg", "\tpdg", ";;pdg",
-            "pdg;;", "pdg\n", "pdgo\n",
+            "pdg;;", "pdg\n", "pdgo\n"
         )
         val allowed = listOf(
             "pdgj", "pdgj @ 0x1040", "pdg*", "pdg* @ 0x1040",
@@ -103,7 +103,7 @@ class DecompilerPrintGuardTest {
             "pdd", "pdd @ 0x1040",
             "pd 32", "pdf @ 0x1040", "afl", "s 0x1040;axtj", "", ";",
             "izz~pdg", "CCu \"call pdg here\" @ 0x1040",
-            "~pdg", "?pdg", "\$pdg",
+            "~pdg", "?pdg", "\$pdg"
         )
         for (command in refused) {
             assertNotNull("expected refusal: $command", annotatedPrintSegment(command))
