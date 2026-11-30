@@ -1,3 +1,5 @@
+# 特别鸣谢：[雪花公益站](https://api.209422.xyz)，每日签到可领5刀，可用于开发测试与模型体验
+
 # SOMCP
 
 SOMCP 是一个运行在 Android 手机上的本地 SO 逆向 MCP 服务器。它通过 Streamable HTTP 暴露 MCP 工具，让客户端可以在手机上完成 ELF 结构分析、Rizin 反汇编/分析、LIEF ELF 修复/重写、补丁会话、构建导出、Cloudflare Tunnel 暴露和可选 APK MCP 桥接。
