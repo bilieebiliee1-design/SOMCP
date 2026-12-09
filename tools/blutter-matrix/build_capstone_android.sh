@@ -36,11 +36,17 @@
 #   - cmake >= 3.22 and ninja on PATH
 set -euo pipefail
 
-NDK="$1"
+NDK="${1:-}"
 INSTALL="${2:-}"
 JOBS="${3:-4}"
 if [[ -z "$NDK" || -z "$INSTALL" ]]; then
   echo "error: expected <ndk> and <prefix> arguments" >&2
+  exit 1
+fi
+
+# Re-running a build must never wipe a caller-supplied prefix (including a symlink).
+if [[ -e "$INSTALL" || -L "$INSTALL" ]]; then
+  echo "error: refusing to replace existing prefix: $INSTALL; choose an unused prefix" >&2
   exit 1
 fi
 
@@ -68,9 +74,11 @@ if ! command -v ninja >/dev/null 2>&1; then
   exit 1
 fi
 
-BUILD="$INSTALL/../capstone-build"
-rm -rf "$BUILD" "$INSTALL"
-mkdir -p "$INSTALL"
+# Create the leaf exclusively and only clean up scratch space created by this process.
+mkdir -p -- "$(dirname -- "$INSTALL")"
+mkdir -- "$INSTALL"
+BUILD="$(mktemp -d "${TMPDIR:-/tmp}/somcp-capstone.XXXXXXXX")"
+trap 'rm -rf -- "$BUILD"' EXIT
 
 echo "[capstone] configuring (Android arm64-v8a, static) ..."
 "$CMAKE_BIN" -S "$SRC" -B "$BUILD" -G Ninja \

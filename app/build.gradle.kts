@@ -15,9 +15,12 @@
 import java.util.Properties
 
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.composeCompiler)
 }
+
+// Keep split packaging and native build targets in the same order.
+val packagedAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
 val releaseKeystoreProperties = Properties().apply {
     val file = rootProject.file("release/keystore.properties")
@@ -86,7 +89,7 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            include(*packagedAbis.toTypedArray())
             isUniversalApk = true
         }
     }
@@ -299,7 +302,6 @@ abstract class UnidbgNativeBuildTask : DefaultTask() {
     }
 }
 
-val unidbgAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 val unidbgNativeLibs = listOf("capstone", "keystone", "unicorn")
 val nativeBuildOnWindows = System.getProperty("os.name").lowercase().contains("windows")
 val unidbgNativeScript = rootProject.file(
@@ -310,7 +312,7 @@ val buildUnidbgNative = tasks.register<UnidbgNativeBuildTask>("buildUnidbgNative
     group = "native"
     description = "Cross-compile capstone/keystone/unicorn into app/src/main/jniLibs (Unidbg backend)."
     nativeScript.set(unidbgNativeScript)
-    abis.set(unidbgAbis)
+    abis.set(packagedAbis)
     nativeLibs.set(unidbgNativeLibs)
     hostIsWindows.set(nativeBuildOnWindows)
     jniLibsRoot.set(file("src/main/jniLibs"))
@@ -320,33 +322,33 @@ val buildUnidbgNative = tasks.register<UnidbgNativeBuildTask>("buildUnidbgNative
 tasks.named("preBuild") { dependsOn(buildUnidbgNative) }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.06.01"))
-    implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation(platform(libs.composeBom))
+    implementation(libs.activityCompose)
+    implementation(libs.composeUi)
+    implementation(libs.composeUiPreview)
+    implementation(libs.composeMaterial3)
+    implementation(libs.composeIconsExtended)
+    debugImplementation(libs.composeUiTooling)
 
-    implementation("io.ktor:ktor-server-core-jvm:3.5.1")
-    implementation("io.ktor:ktor-server-cio-jvm:3.5.1")
-    implementation("com.squareup.okhttp3:okhttp:5.4.0")
-    implementation("com.squareup.okhttp3:okhttp-sse:5.4.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
-    implementation("com.github.rikkahub:markdown:d79a97cc8e")
+    implementation(libs.ktorServerCore)
+    implementation(libs.ktorServerCio)
+    implementation(libs.okhttpClient)
+    implementation(libs.okhttpSse)
+    implementation(libs.serializationJson)
+    implementation(libs.markdown)
     // 1.23.1 is the first release that fixes CVE-2026-71497 (Cleaner exposing markup
     // with a custom Safelist) and the XML namespace-scope rewrite that closes
     // CVE-2026-75140 (quadratic time/memory on deeply nested xmlns documents); it also
     // caps the XML builder's nesting depth, which 1.22.2 left at Integer.MAX_VALUE.
-    implementation("org.jsoup:jsoup:1.23.2")
+    implementation(libs.jsoup)
     implementation(files("libs/unidbg-api-0.9.9-android-patched.jar"))
     implementation(files("libs/unidbg-android-0.9.9-android-patched.jar"))
     implementation(files("libs/capstone-3.1.8-android-patched.jar"))
     implementation(files("libs/keystone-0.9.7-android-patched.jar"))
-    implementation("net.java.dev.jna:jna:5.10.0@aar")
-    implementation("commons-codec:commons-codec:1.21.0")
-    implementation("org.apache.commons:commons-collections4:4.5.0")
-    implementation("commons-io:commons-io:2.21.0")
+    implementation("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
+    implementation(libs.commonsCodec)
+    implementation(libs.commonsCollections)
+    implementation(libs.commonsIo)
     // 1.2.84 is the upstream fix release for CVE-2026-16723 (CWE-502, the
     // autoType deserialization gadget chain reported against 1.2.83). unidbg's
     // patched jars name fastjson types in their signatures and call
@@ -354,10 +356,10 @@ dependencies {
     // stay; bumping it is the whole fix. 1.2.84 keeps the API unidbg relies on:
     // JSONObject(Map), and toJSONString() -- inherited from JSON in both
     // releases, so McpTools#pollEvents has nothing to break on.
-    implementation("com.alibaba:fastjson:1.2.84")
-    implementation("com.github.zhkl0228:demumble:1.0.4")
-    implementation("net.dongliu:apk-parser:2.6.10")
-    implementation("com.github.zhkl0228:unidbg-unicorn2:0.9.9") {
+    implementation(libs.fastjson)
+    implementation(libs.demumble)
+    implementation(libs.apkParser)
+    implementation(libs.unidbgUnicorn2) {
         exclude(group = "com.github.zhkl0228", module = "unidbg-api")
         exclude(group = "com.github.zhkl0228", module = "capstone")
         exclude(group = "com.github.zhkl0228", module = "keystone")
@@ -374,10 +376,10 @@ dependencies {
     // during session_open on every architecture. Pulling the original unicorn
     // artifact in explicitly restores the unicorn.* classes without re-introducing
     // unidbg-api (which would conflict with our patched jar).
-    implementation("com.github.zhkl0228:unicorn:1.0.15")
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20250517")
+    implementation(libs.unicorn)
+    testImplementation(libs.junit4)
+    testImplementation(libs.jsonJvm)
 
     // Argon2 key derivation for encrypted backup/restore
-    implementation("com.lambdapioneer.argon2kt:argon2kt:1.6.0")
+    implementation(libs.argon2)
 }

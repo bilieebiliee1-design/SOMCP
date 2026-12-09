@@ -217,10 +217,10 @@ if (-not $SkipPatch) {
 
 # --- Map ABI to its cross-file template ---
 $abiToCross = @{
-    "arm64-v8a" = "rizin-cross-aarch64.ini"
-    "armeabi-v7a" = "rizin-cross-armv7a.ini"
-    "x86" = "rizin-cross-i686.ini"
-    "x86_64" = "rizin-cross-x86_64.ini"
+    "arm64-v8a" = "tools/toolchains/rizin-cross-aarch64.ini"
+    "armeabi-v7a" = "tools/toolchains/rizin-cross-armv7a.ini"
+    "x86" = "tools/toolchains/rizin-cross-i686.ini"
+    "x86_64" = "tools/toolchains/rizin-cross-x86_64.ini"
 }
 # ABI 白名单校验：防止 '..' 等路径穿越。$Abi 会拼进 Rename-Item /
 # Join-Path 的构建目录路径；即使显式传入 -CrossFile 绕过下面的查表，
@@ -230,6 +230,11 @@ if ($Abi -notmatch '^[a-zA-Z0-9_-]+$') {
 }
 if (-not $CrossFile) { $CrossFile = $abiToCross[$Abi] }
 if (-not $CrossFile) { throw "[build-rizin] Unknown ABI '$Abi'. Supported: $($abiToCross.Keys -join ', ')" }
+# Compatibility for historical CLI invocations that named a built-in template without its directory.
+if ($CrossFile -in @("rizin-cross-aarch64.ini", "rizin-cross-armv7a.ini", "rizin-cross-i686.ini", "rizin-cross-x86_64.ini") -and
+    -not (Test-Path -LiteralPath (Join-Path $ScriptDir $CrossFile))) {
+    $CrossFile = Join-Path "tools/toolchains" $CrossFile
+}
 $CrossTemplate = Join-Path $ScriptDir $CrossFile
 # 防 -CrossFile 含 '..\' 或绝对路径读取仓库外模板喂给 meson：最终路径必须
 # 落在 $ScriptDir 下。用规范化目录 + 尾部分隔符比较，防止 C:\SOMCP2\ 等

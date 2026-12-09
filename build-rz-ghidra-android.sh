@@ -71,7 +71,7 @@ sed -i 's/float val = ldexpf((float)man, -24);/float val = (float)ldexp((double)
 
 # Cross-template per ABI (exist in repo; tokens rewritten for Linux below).
 ABIS=(arm64-v8a armeabi-v7a x86 x86_64)
-TPL=(rizin-cross-aarch64.ini rizin-cross-armv7a.ini rizin-cross-i686.ini rizin-cross-x86_64.ini)
+TPL=(tools/toolchains/rizin-cross-aarch64.ini tools/toolchains/rizin-cross-armv7a.ini tools/toolchains/rizin-cross-i686.ini tools/toolchains/rizin-cross-x86_64.ini)
 
 for i in "${!ABIS[@]}"; do
     abi="${ABIS[$i]}"
@@ -124,15 +124,15 @@ EOF
     #
     # 顺序很重要：先取 pin（pin_of 没有就带名字报错退出），再动目录。反过来会在
     # 没 pin 的顶层 checkout 上把用户手里的 third_party/rz-ghidra 删掉、又不回滚。
-    # 而且 clone 本身也可能失败（tag/history 取不到、断网），所以先建到 <src>.tmp.$$，
+    # 而且 clone 本身也可能失败（tag/history 取不到、断网），所以先建到独占的同级临时目录，
     # 只有 clone 和 detach 都成了才换名 —— 失败时 third_party/rz-ghidra 原样留着。
     if [ ! -e "$RZ_GHIDRA_SRC/.git" ]; then
         # 显式清理，不用 EXIT trap：fetch_pin 里也做过临时目录，而 EXIT trap 是单槽位，
         # 谁后设谁生效、函数返回不还原 —— 两个都设就会互相覆盖，留下半成品目录。
-        ghidra_tmp="$RZ_GHIDRA_SRC.tmp.$$"
-        rm -rf "${ghidra_tmp:?}"
+        require_empty_checkout_destination "$RZ_GHIDRA_SRC" || exit 1
+        ghidra_tmp="$(mktemp -d "$RZ_GHIDRA_SRC.tmp.XXXXXXXX")"
         ghidra_fail() {
-            rm -rf "${ghidra_tmp:?}" "$ghidra_tmp.pin"
+            rm -rf -- "${ghidra_tmp:?}"
             echo "[rz-ghidra] ERROR: could not clone $RIZIN_GHIDRA_URL at '${RZ_GHIDRA_REF}'" >&2
             echo "  and check out $1; $RZ_GHIDRA_SRC was left untouched." >&2
             exit 1
@@ -140,16 +140,18 @@ EOF
         # pin_of 用 exit 1 报错，只能直接调用 —— 放进 $( ) 只退子 shell，父进程拿到空串
         # 继续跑，最后死在 `checkout --detach ""` 上。重定向到文件而不是变量：它把 pin
         # 打到 stdout，报错和提示打 stderr。
-        pin_of "$ROOT" "$RZ_GHIDRA_SRC" "[rz-ghidra]" >"$ghidra_tmp.pin"
-        ghidra_pin="$(cat "$ghidra_tmp.pin")"
+        pin_of "$ROOT" "$RZ_GHIDRA_SRC" "[rz-ghidra]" >"$ghidra_tmp/pin"
+        ghidra_pin="$(cat "$ghidra_tmp/pin")"
         git clone --quiet --no-checkout --filter=blob:none --single-branch \
-            --branch "${RZ_GHIDRA_REF}" "$RIZIN_GHIDRA_URL" "$ghidra_tmp" ||
+            --branch "${RZ_GHIDRA_REF}" "$RIZIN_GHIDRA_URL" "$ghidra_tmp/checkout" ||
             ghidra_fail "${RZ_GHIDRA_REF}"
-        git -C "$ghidra_tmp" checkout --quiet --detach "$ghidra_pin" ||
+        git -C "$ghidra_tmp/checkout" checkout --quiet --detach "$ghidra_pin" ||
             ghidra_fail "$ghidra_pin"
-        rm -rf "${RZ_GHIDRA_SRC:?}"
-        mv "$ghidra_tmp" "$RZ_GHIDRA_SRC"
-        rm -f "$ghidra_tmp.pin"
+        if ! install_fresh_checkout "$ghidra_tmp/checkout" "$RZ_GHIDRA_SRC"; then
+            rm -rf -- "${ghidra_tmp:?}"
+            exit 1
+        fi
+        rm -rf -- "${ghidra_tmp:?}"
     fi
 
     # 先核 <repo> 本身在不在父仓钉的提交上。这是 build-rz-ghidra-android.sh 与

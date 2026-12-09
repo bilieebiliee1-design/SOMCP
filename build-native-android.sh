@@ -33,7 +33,7 @@ RIZIN_BUILD_ROOT="rizin-build"
 LIEF_BUILD_ROOT="third_party/lief-build"
 
 APIS=(arm64-v8a armeabi-v7a x86 x86_64)
-CROSS_TEMPLATES=(rizin-cross-aarch64.ini rizin-cross-armv7a.ini rizin-cross-i686.ini rizin-cross-x86_64.ini)
+CROSS_TEMPLATES=(tools/toolchains/rizin-cross-aarch64.ini tools/toolchains/rizin-cross-armv7a.ini tools/toolchains/rizin-cross-i686.ini tools/toolchains/rizin-cross-x86_64.ini)
 
 if [ ! -d "$RIZIN_SRC/librz/include" ]; then
     echo "[build-native] ERROR: Rizin source not found at '$RIZIN_SRC' (missing librz/include). Clone it first: git clone https://github.com/rizinorg/rizin.git $RIZIN_SRC" >&2

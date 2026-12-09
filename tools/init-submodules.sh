@@ -14,7 +14,7 @@
 #
 # 本脚本的做法：
 #   1) 顶层子模块用 git 自己递归 —— 它们都是干净的仓，按 SHA 取没问题；
-#   2) 然后 rm 掉 rz-ghidra 下那两个嵌套目录，按 *分支名* fetch，再 detach 到
+#   2) 只在 rz-ghidra 的两个嵌套目录缺失或为空时，按 *分支名* fetch，再 detach 到
 #      gitlink 里记录的 SHA。SHA 仍是权威 pin，这里只是把失败提前到有名字的
 #      检核点：分支取不到时再回落一次按 SHA 的 fetch（pin 落在别的分支或 tag
 #      上时仍能过），两者都失败才报错；
@@ -51,7 +51,7 @@ PUGIXML_URL="https://github.com/zeux/pugixml.git"
 # 但 `|| true` 罩住的是整条命令、也就是全部 10 个顶层子模块，所以第 3 步必须
 # 逐项核对：真正的失败（lief、unicorn 之类拉不动）不能就这么被吞掉。
 git submodule sync --recursive
-git -c protocol.version=2 submodule update --init --recursive --force || true
+git -c protocol.version=2 submodule update --init --recursive || true
 
 # --- 2) rizin 的嵌套 pin：按分支名取，再校验 SHA ---
 # ghidra/ghidra 是必需的：ghidra/CMakeLists.txt 的 decompiler 源码根指向它。

@@ -6,10 +6,10 @@
 $ErrorActionPreference = "Continue"
 $ScriptPath = Join-Path $PSScriptRoot "build-rizin.ps1"
 $jobs = @(
-    @{ Abi = "arm64-v8a"; Cross = "rizin-cross-aarch64.ini" }
-    @{ Abi = "armeabi-v7a"; Cross = "rizin-cross-armv7a.ini" }
-    @{ Abi = "x86"; Cross = "rizin-cross-i686.ini" }
-    @{ Abi = "x86_64"; Cross = "rizin-cross-x86_64.ini" }
+    @{ Abi = "arm64-v8a"; Cross = "tools/toolchains/rizin-cross-aarch64.ini" }
+    @{ Abi = "armeabi-v7a"; Cross = "tools/toolchains/rizin-cross-armv7a.ini" }
+    @{ Abi = "x86"; Cross = "tools/toolchains/rizin-cross-i686.ini" }
+    @{ Abi = "x86_64"; Cross = "tools/toolchains/rizin-cross-x86_64.ini" }
 )
 $common = @()
 if ($RizinSrc) { $common += @("-RizinSrc", $RizinSrc) }

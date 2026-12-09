@@ -11,9 +11,12 @@ $RootPath = Join-Path $Project $Root
 $Build = Join-Path $RootPath "capstone-build"
 $Install = Join-Path $RootPath "arm64-v8a/capstone"
 
-Remove-Item -Recurse -Force $Build -ErrorAction SilentlyContinue
-Remove-Item -Recurse -Force $Install -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force $Install | Out-Null
+foreach ($Destination in @($Build, $Install)) {
+    if (Test-Path -LiteralPath $Destination) {
+        throw "Refusing to replace existing path: $Destination. Use a new -Root or move it aside."
+    }
+}
+New-Item -ItemType Directory -Path $Install | Out-Null
 
 & $CMake -S $Source -B $Build -G Ninja `
     "-DCMAKE_TOOLCHAIN_FILE=$Ndk/build/cmake/android.toolchain.cmake" `

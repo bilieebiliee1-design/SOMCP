@@ -1,5 +1,6 @@
 param(
     [string]$Distro = "Ubuntu-22.04",
+    [ValidateSet("arm64-v8a")]
     [string]$Abi = "arm64-v8a"
 )
 
@@ -35,7 +36,8 @@ command -v meson >/dev/null 2>&1 || { echo "meson is still unavailable after pip
 # not just rz-ghidra, so a standalone run here waits minutes longer than the old
 # rz-ghidra-only init did.
 bash tools/init-submodules.sh
-cat > rizin-cross-aarch64-wsl.ini <<EOF
+mkdir -p build/toolchains
+cat > build/toolchains/rizin-cross-aarch64-wsl.ini <<EOF
 [binaries]
 c = '`$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang'
 cpp = '`$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang++'
@@ -57,9 +59,14 @@ cpp_args = ['-fPIC', '-O2', '-fvisibility=hidden', '-ffunction-sections', '-fdat
 c_link_args = ['-Wl,--gc-sections', '-Wl,--icf=safe']
 cpp_link_args = ['-Wl,--gc-sections', '-Wl,--icf=safe']
 EOF
-rm -rf rizin-build/${Abi}-install-wsl rizin-install/${Abi}-wsl
+for dest in rizin-build/${Abi}-install-wsl rizin-install/${Abi}-wsl; do
+  if [[ -e "`$dest" || -L "`$dest" ]]; then
+    echo "Refusing to replace existing path: `$dest. Move it aside before rebuilding." >&2
+    exit 1
+  fi
+done
 meson setup rizin-build/${Abi}-install-wsl ../rizin-src \
-  --cross-file rizin-cross-aarch64-wsl.ini \
+  --cross-file build/toolchains/rizin-cross-aarch64-wsl.ini \
   --prefix "$RootWsl/rizin-install/${Abi}-wsl" \
   --default-library shared \
   -Dblob=true \

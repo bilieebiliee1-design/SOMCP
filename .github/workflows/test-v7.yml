@@ -25,21 +25,10 @@ jobs:
         # 已被上游清洗的死提交，按分支名取 + 本地校验能把这类失败落在有名字的检核点上
         # （取不到时才回落按 SHA 抓）。细节见脚本头部注释。
         run: bash tools/init-submodules.sh
-      - uses: actions/setup-java@v6
+      - name: Set up Android test toolchain
+        uses: ./.github/actions/android-test-toolchain
         with:
-          distribution: temurin
-          java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.6.1"
-          cache-disabled: true
-      - uses: android-actions/setup-android@v3
-        with:
-          # The action's default packages are "tools platform-tools". Google has
-          # removed the legacy `tools` package from the SDK repository, so keep
-          # platform-tools only.
-          packages: platform-tools
-      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865"
+          disable-gradle-cache: 'true'
 
       - name: Determine base revision
         id: base-rev
@@ -144,7 +133,7 @@ jobs:
             third_party/lief-build
           # Key derived from the build script, cross templates and CMakeLists:
           # any change to how the archives are produced invalidates the cache.
-          key: native-linux-${{ hashFiles('build-native-android.sh', 'rizin-cross-*.ini', 'rizin-native.ini', 'app/src/main/cpp/CMakeLists.txt') }}-ndk29-rizin091
+          key: native-linux-${{ hashFiles('build-native-android.sh', 'tools/toolchains/rizin-cross-*.ini', 'rizin-native.ini', 'app/src/main/cpp/CMakeLists.txt') }}-ndk29-rizin091
       - name: Build native backends (Rizin + LIEF)
         run: bash build-native-android.sh
       - name: Build Blutter runners (best-effort)
@@ -165,73 +154,11 @@ jobs:
           bash tools/blutter-matrix/build-blutter-runners.sh
       - name: Debug build
         run: gradle :app:assembleDebug --stacktrace
-      - name: Restore release signing keystore (or CI fallback)
-        run: |
-          set -euo pipefail
-          mkdir -p release
-          if [ -n "${{ secrets.KEYSTORE }}" ]; then
-            # Real release keystore from repository secrets (BASE64-encoded).
-            echo "${{ secrets.KEYSTORE }}" | base64 -d > release/so-reverse-mcp-release.jks
-            {
-              echo "storeFile=release/so-reverse-mcp-release.jks"
-              echo "storePassword=${{ secrets.PASSWORD }}"
-              echo "keyAlias=${{ secrets.ALIAS }}"
-              echo "keyPassword=${{ secrets.ALIAS_PASSWORD }}"
-            } > release/keystore.properties
-            echo "Restored release signing keystore from secrets."
-          else
-            # Fallback (e.g. fork PRs cannot access repository secrets):
-            # CI-only throwaway keystore, fresh key each run, NOT for
-            # distribution. APKs signed with it cannot be installed over the
-            # real release (docs/forum-post.md); build verification only.
-            STORE_PASS="ci-$(openssl rand -hex 16)"
-            keytool -genkeypair -v \
-              -storetype JKS \
-              -keystore release/so-reverse-mcp-release.jks \
-              -alias so-reverse-mcp \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 36500 \
-              -storepass "$STORE_PASS" \
-              -keypass "$STORE_PASS" \
-              -dname "CN=SOMCP CI, O=SoReverse MCP, C=CN"
-            {
-              echo "storeFile=release/so-reverse-mcp-release.jks"
-              echo "storePassword=$STORE_PASS"
-              echo "keyAlias=so-reverse-mcp"
-              echo "keyPassword=$STORE_PASS"
-            } > release/keystore.properties
-            echo "Secrets unavailable; generated CI-only signing keystore (not for distribution)."
-          fi
+      - name: Prepare disposable test signing identity
+        run: bash .github/scripts/prepare-test-signing.sh
       - name: Release build
         run: gradle :app:assembleRelease --stacktrace
-      - name: Verify and ensure v2/v3 APK signing
-        run: |
-          set -euo pipefail
-          # Read signing config from keystore.properties (set up in the
-          # previous step, either from secrets or CI fallback).
-          storeFile=$(grep '^storeFile=' release/keystore.properties | head -1 | cut -d= -f2-)
-          storePassword=$(grep '^storePassword=' release/keystore.properties | head -1 | cut -d= -f2-)
-          keyAlias=$(grep '^keyAlias=' release/keystore.properties | head -1 | cut -d= -f2-)
-          keyPassword=$(grep '^keyPassword=' release/keystore.properties | head -1 | cut -d= -f2-)
-          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-          for apk in app/build/outputs/apk/release/*.apk; do
-            echo "=== Checking signing schemes: $(basename "$apk") ==="
-            if "$APKSIGNER" verify --verbose "$apk" 2>&1 | grep -qi "NOT PRESENT"; then
-              echo "::warning::v2/v3 signing NOT verified in $(basename "$apk"); re-signing with apksigner"
-              "$APKSIGNER" sign \
-                --ks "$storeFile" \
-                --ks-pass "pass:$storePassword" \
-                --ks-key-alias "$keyAlias" \
-                --key-pass "pass:$keyPassword" \
-                --v1-signing-enabled true \
-                --v2-signing-enabled true \
-                --v3-signing-enabled true \
-                --v4-signing-enabled true \
-                "$apk"
-            fi
-            "$APKSIGNER" verify --print-certs "$apk"
-            echo "✓ $(basename "$apk") has valid v2/v3 signing"
-          done
+      - name: Verify test APK signatures
+        run: bash .github/scripts/verify-test-apks.sh
       - name: Unit tests
         run: gradle :app:testDebugUnitTest --stacktrace

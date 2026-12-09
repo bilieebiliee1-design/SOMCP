@@ -1,0 +1,34 @@
+name: Android test toolchain
+description: Set up the common Android SDK, Java, and Gradle versions for the test workflows.
+inputs:
+  install-ndk:
+    description: Include the project's Android NDK in the SDK installation
+    default: 'true'
+  disable-gradle-cache:
+    description: Disable the Gradle action's cache for this test profile
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: gradle/actions/setup-gradle@v4
+      with:
+        gradle-version: '9.6.1'
+        cache-disabled: ${{ inputs.disable-gradle-cache }}
+    - uses: android-actions/setup-android@v3
+      with:
+        packages: platform-tools
+    - name: Install selected SDK packages
+      shell: bash
+      env:
+        INSTALL_NDK: ${{ inputs.install-ndk }}
+      run: |
+        set -euo pipefail
+        packages=('platforms;android-36' 'build-tools;36.0.0')
+        if [[ "$INSTALL_NDK" == true ]]; then
+          packages+=('ndk;29.0.14206865')
+        fi
+        sdkmanager "${packages[@]}"

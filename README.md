@@ -80,9 +80,17 @@ Debug APK 在 `app/build/outputs/apk/debug/`；Release 构建产物在 `app/buil
 
 ## Star History
 
-[![SOMCP 的 GitHub Star 趋势图，2026-12-09 快照](docs/assets/somcp-star-history.svg)](docs/assets/somcp-star-history.svg)
+<a href="https://www.star-history.com/?repos=bilieebiliee1-design%2FSOMCP&amp;type=date&amp;legend=top-left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=bilieebiliee1-design/SOMCP&amp;type=date&amp;theme=dark&amp;legend=top-left">
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=bilieebiliee1-design/SOMCP&amp;type=date&amp;legend=top-left">
+    <img width="760" alt="SOMCP 的 GitHub Star 趋势图" src="https://api.star-history.com/chart?repos=bilieebiliee1-design/SOMCP&amp;type=date&amp;legend=top-left">
+  </picture>
+</a>
 
-上图是 **2026-12-09** 的快照，保存在仓库里，不依赖外部图床。曲线来源：[Star History](https://www.star-history.com/#bilieebiliee1-design/SOMCP&type=date)。实时 Star 数可看页首徽标或 [GitHub Stars](https://github.com/bilieebiliee1-design/SOMCP/stargazers)。
+[打开交互图](https://www.star-history.com/?repos=bilieebiliee1-design%2FSOMCP&type=date&legend=top-left) · [GitHub 历史数据](https://api.github.com/repos/bilieebiliee1-design/SOMCP/stargazers/history) · [查看当前 Stars](https://github.com/bilieebiliee1-design/SOMCP/stargazers)
+
+曲线会随来源数据自动刷新；数据按日汇总，图片缓存可能延迟，不保证新 Star 立即反映在曲线上。图片未显示时可打开上面的交互图。
 
 ## 许可与署名
 

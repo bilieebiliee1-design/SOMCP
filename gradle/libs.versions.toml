@@ -1,0 +1,64 @@
+# Gradle automatically imports this file as the libs catalog.
+# Direct dependencies use explicit versions. Pin the Gradle distribution separately.
+[versions]
+agp = "9.2.1"
+kotlin = "2.4.0"
+composeBom = "2026.06.01"
+activityCompose = "1.13.0"
+ktor = "3.5.1"
+okhttp = "5.4.0"
+serializationJson = "1.11.0"
+markdown = "d79a97cc8e"
+jsoup = "1.23.2"
+argon2 = "1.6.0"
+jna = "5.10.0"
+commonsCodec = "1.21.0"
+commonsCollections = "4.5.0"
+commonsIo = "2.21.0"
+fastjson = "1.2.84"
+demumble = "1.0.4"
+apkParser = "2.6.10"
+unidbg = "0.9.9"
+unicorn = "1.0.15"
+junit = "4.13.2"
+jsonJvm = "20250517"
+
+[plugins]
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+
+[libraries]
+
+# Android UI: Compose modules without a version are aligned by composeBom.
+composeBom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+activityCompose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+composeUi = { module = "androidx.compose.ui:ui" }
+composeUiPreview = { module = "androidx.compose.ui:ui-tooling-preview" }
+composeMaterial3 = { module = "androidx.compose.material3:material3" }
+composeIconsExtended = { module = "androidx.compose.material:material-icons-extended" }
+composeUiTooling = { module = "androidx.compose.ui:ui-tooling" }
+
+# Network, rendering, and persistence
+ktorServerCore = { module = "io.ktor:ktor-server-core-jvm", version.ref = "ktor" }
+ktorServerCio = { module = "io.ktor:ktor-server-cio-jvm", version.ref = "ktor" }
+okhttpClient = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+okhttpSse = { module = "com.squareup.okhttp3:okhttp-sse", version.ref = "okhttp" }
+serializationJson = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serializationJson" }
+markdown = { module = "com.github.rikkahub:markdown", version.ref = "markdown" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+argon2 = { module = "com.lambdapioneer.argon2kt:argon2kt", version.ref = "argon2" }
+
+# Companions of local patched runtime JARs. JNA keeps its @aar notation in :app.
+commonsCodec = { module = "commons-codec:commons-codec", version.ref = "commonsCodec" }
+commonsCollections = { module = "org.apache.commons:commons-collections4", version.ref = "commonsCollections" }
+commonsIo = { module = "commons-io:commons-io", version.ref = "commonsIo" }
+fastjson = { module = "com.alibaba:fastjson", version.ref = "fastjson" }
+demumble = { module = "com.github.zhkl0228:demumble", version.ref = "demumble" }
+apkParser = { module = "net.dongliu:apk-parser", version.ref = "apkParser" }
+unidbgUnicorn2 = { module = "com.github.zhkl0228:unidbg-unicorn2", version.ref = "unidbg" }
+unicorn = { module = "com.github.zhkl0228:unicorn", version.ref = "unicorn" }
+
+# Local JVM tests
+junit4 = { module = "junit:junit", version.ref = "junit" }
+jsonJvm = { module = "org.json:json", version.ref = "jsonJvm" }

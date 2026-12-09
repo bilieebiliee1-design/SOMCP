@@ -7,6 +7,30 @@
 # 上一版是两套代码，很快就开始漂移（一个无条件 fetch 一个按需，输出格式、
 # 错误前缀、溯源提示各不相同），排查时日志对不上号。
 
+# Install into a missing path or an empty gitlink placeholder only. Never remove a
+# populated directory: an untracked/ignored file or an unpushed commit may live there.
+# Called before fetching and again just before handoff; rmdir cannot remove a populated tree.
+require_empty_checkout_destination() {
+    local destination="$1" contents
+    if [[ -L "$destination" || ( -e "$destination" && ! -d "$destination" ) ]]; then
+        echo "Refusing to replace existing checkout path: $destination. Move it aside first." >&2
+        return 1
+    fi
+    if [[ -d "$destination" ]]; then
+        contents="$(find "$destination" -mindepth 1 -maxdepth 1 -print -quit)" || return 1
+        if [[ -n "$contents" ]]; then
+            echo "Refusing to replace nonempty checkout: $destination. Move it aside first." >&2
+            return 1
+        fi
+    fi
+}
+install_fresh_checkout() {
+    local scratch_checkout="$1" destination="$2"
+    require_empty_checkout_destination "$destination" || return 1
+    if [[ -d "$destination" ]]; then rmdir -- "$destination" || return 1; fi
+    mv -- "$scratch_checkout" "$destination"
+}
+
 # heal_submodule_checkout <repo> <prefix>
 #   把「空壳 checkout」的 <repo> 落到它**父仓 gitlink 记录的**那个提交上，然后才读它的
 #   .gitmodules。必须直接调用。
@@ -128,11 +152,8 @@ pin_of() {
 #   最后的 check_submodules 逐项裁决 —— 那时顶层子模块的失败会被点名，指向的才是真正
 #   的元凶。不做第 2 条的 `exit 1`，正是为了不让报错指向 ghidra/ghidra 而真实原因是 lief。
 #
-#   重建走「先建到 <repo>/<path>.tmp.$$，成功才换名」：clone 失败时别把 <repo> 的整个
-#   工作树清空。老写法是 `rm -rf <repo>/<path>` 再 clone，一旦 clone/fetch 死在半路，
-#   丢掉的不只是一个目录 —— <repo> 是本地构建的源本体（不在 CI 的 actions/checkout
-#   里），没有第二份，用户在该目录里的改动也一并没了。原子换名的代价是 mv 期间两个
-#   目录各占一份磁盘，接受的正是这个。
+#   新 checkout 放在独占的同级临时目录。在获取和安装前都检查目标，只允许目录缺失或为空。
+#   不覆盖已有目录，即便 git status 干净，也可能有本地提交或被忽略的文件。
 #
 #   临时目录不用 EXIT trap 清理：EXIT trap 是单槽位，本函数里设一个会把调用方的
 #   （build-rz-ghidra-android.sh 兜底 clone 那个）覆盖掉且不还原。改用显式清理。
@@ -178,12 +199,9 @@ fetch_pin() {
         return 0
     fi
 
-    # 先建到临时同级目录，成了才换名。残留的半个 checkout 会让 clone 直接报「目录非空」，
-    # 而这个目录无论处于什么状态，唯一正确的姿势都是重建 —— 但重建不该把旁边的
-    # <repo> 工作树赔进去。
-    tmp="$repo/$path.tmp.$$"
-    rm -rf "$tmp"
-    _fetch_pin_cleanup() { rm -rf "$tmp"; }
+    require_empty_checkout_destination "$repo/$path" || exit 1
+    tmp="$(mktemp -d "$repo/$path.tmp.XXXXXXXX")" || exit 1
+    _fetch_pin_cleanup() { rm -rf -- "${tmp:?}"; }
     _fetch_pin_bail() {
         _fetch_pin_cleanup
         echo "$1" >&2
@@ -219,8 +237,10 @@ fetch_pin() {
         _fetch_pin_bail \
             "$prefix ERROR: could not check out $want in the fresh clone of $url." \
             "$prefix $repo/$path was left untouched."
-    rm -rf "$repo/$path"
-    mv "$tmp" "$repo/$path"
+    if ! install_fresh_checkout "$tmp" "$repo/$path"; then
+        _fetch_pin_cleanup
+        exit 1
+    fi
     echo "$prefix $path -> $want"
 }
 

@@ -23,20 +23,8 @@ jobs:
           # via tools/init-submodules.sh and are the ones that gate on those libs.
           submodules: false
           fetch-depth: 0
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.6.1"
-      - uses: android-actions/setup-android@v3
-        with:
-          # The action's default packages are "tools platform-tools". Google has
-          # removed the legacy `tools` package from the SDK repository, so keep
-          # platform-tools only.
-          packages: platform-tools
-      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865"
+      - name: Set up Android test toolchain
+        uses: ./.github/actions/android-test-toolchain
       - name: Lint check
         run: gradle :app:lintDebug --stacktrace
       - name: Debug build
