@@ -80,11 +80,9 @@ Debug APK 在 `app/build/outputs/apk/debug/`；Release 构建产物在 `app/buil
 
 ## Star History
 
-<a href="https://www.star-history.com/#bilieebiliee1-design/SOMCP&amp;type=date">
-  <img src="https://api.star-history.com/svg?repos=bilieebiliee1-design/SOMCP&amp;type=date&amp;theme=dark" width="760" alt="SOMCP GitHub Star 随时间增长的趋势图">
-</a>
+[![SOMCP 的 GitHub Star 趋势图，2026-12-09 快照](docs/assets/somcp-star-history.svg)](docs/assets/somcp-star-history.svg)
 
-[查看交互式趋势](https://www.star-history.com/#bilieebiliee1-design/SOMCP&type=date) · [在 GitHub 查看 Stars](https://github.com/bilieebiliee1-design/SOMCP/stargazers)
+上图是 **2026-12-09** 的快照，保存在仓库里，不依赖外部图床。曲线来源：[Star History](https://www.star-history.com/#bilieebiliee1-design/SOMCP&type=date)。实时 Star 数可看页首徽标或 [GitHub Stars](https://github.com/bilieebiliee1-design/SOMCP/stargazers)。
 
 ## 许可与署名
 
