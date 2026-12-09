@@ -215,7 +215,7 @@ def _check_symbols(symbols: Iterable[str], label: str) -> bool:
         for problem in problems:
             print(f"  FAIL: {problem}")
         print(
-            "  hint: rebuild with build-unidbg-native.sh / build-unidbg-native.ps1; the bridge is "
+            "  hint: rebuild with tools/native/build-unidbg-native.sh / tools/native/build-unidbg-native.ps1; the bridge is "
             "unidbg's backend/unicorn2/src/main/native/unicorn.c linked against the unicorn engine archive"
         )
         return False

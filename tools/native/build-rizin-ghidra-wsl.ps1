@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $RootFull = [System.IO.Path]::GetFullPath($Root)
 if ($RootFull -notmatch "^([A-Za-z]):\\(.*)$") { throw "Unsupported Windows path: $RootFull" }
 $RootWsl = "/mnt/$($Matches[1].ToLower())/$($Matches[2].Replace('\', '/'))"

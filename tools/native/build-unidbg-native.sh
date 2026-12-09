@@ -123,8 +123,8 @@ if [[ $abi_ok -eq 0 ]]; then
   exit 1
 fi
 
-# Script lives at the repo root, so the script dir IS the project root.
-PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Resolve paths from the repository root.
+PROJECT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 JNI_LIBS="$PROJECT/app/src/main/jniLibs/$ABI"
 mkdir -p "$JNI_LIBS"
 

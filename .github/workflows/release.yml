@@ -68,9 +68,9 @@ jobs:
             third_party/lief-build
           # Key derived from the build script, cross templates and CMakeLists:
           # any change to how the archives are produced invalidates the cache.
-          key: native-linux-${{ hashFiles('build-native-android.sh', 'tools/toolchains/rizin-cross-*.ini', 'rizin-native.ini', 'app/src/main/cpp/CMakeLists.txt') }}-ndk29-rizin091
+          key: native-linux-${{ hashFiles('tools/native/build-native-android.sh', 'tools/toolchains/rizin-cross-*.ini', 'tools/toolchains/rizin-native.ini', 'app/src/main/cpp/CMakeLists.txt') }}-ndk29-rizin091
       - name: Build native backends (Rizin + LIEF)
-        run: bash build-native-android.sh
+        run: bash tools/native/build-native-android.sh
 
       - name: Build Unidbg native libs (capstone/keystone/unicorn)
         run: |
@@ -83,7 +83,7 @@ jobs:
           # This step is fatal on failure so a release can never be built
           # without the Unidbg natives again.
           for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-            bash build-unidbg-native.sh --abi "$abi"
+            bash tools/native/build-unidbg-native.sh --abi "$abi"
           done
           # Sanity-check that every ABI now has its required natives in
           # jniLibs before the APK is assembled; abort if any is missing.
@@ -93,7 +93,7 @@ jobs:
           for abi in arm64-v8a x86_64; do
             for lib in capstone keystone unicorn; do
               test -f "app/src/main/jniLibs/$abi/lib$lib.so" || {
-                echo "::error::missing app/src/main/jniLibs/$abi/lib$lib.so after build-unidbg-native.sh"
+                echo "::error::missing app/src/main/jniLibs/$abi/lib$lib.so after tools/native/build-unidbg-native.sh"
                 exit 1
               }
             done
@@ -101,7 +101,7 @@ jobs:
           for abi in armeabi-v7a x86; do
             for lib in capstone keystone; do
               test -f "app/src/main/jniLibs/$abi/lib$lib.so" || {
-                echo "::error::missing app/src/main/jniLibs/$abi/lib$lib.so after build-unidbg-native.sh"
+                echo "::error::missing app/src/main/jniLibs/$abi/lib$lib.so after tools/native/build-unidbg-native.sh"
                 exit 1
               }
             done
@@ -113,14 +113,14 @@ jobs:
       # ship without the Ghidra backend (the app logs "ghidra plugin missing" and
       # degrades to no pseudocode otherwise — see 25_09-18-04-09_117.log).
       - name: Build rz-ghidra plugin (libcore_ghidra.so)
-        run: bash build-rz-ghidra-android.sh
+        run: bash tools/native/build-rz-ghidra-android.sh
 
       - name: Verify rz-ghidra plugin in jniLibs
         run: |
           set -euo pipefail
           for abi in arm64-v8a armeabi-v7a x86 x86_64; do
             test -f "app/src/main/jniLibs/$abi/libcore_ghidra.so" || {
-              echo "::error::missing app/src/main/jniLibs/$abi/libcore_ghidra.so after build-rz-ghidra-android.sh"
+              echo "::error::missing app/src/main/jniLibs/$abi/libcore_ghidra.so after tools/native/build-rz-ghidra-android.sh"
               exit 1
             }
           done

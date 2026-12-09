@@ -14,7 +14,7 @@ $ErrorActionPreference = "Continue"
 # environment variables or command-line args; nothing machine-specific is
 # hardcoded.
 
-$ProjectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ProjectDir = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 
 # ABI 白名单校验：防止 '..' 等路径穿越（$Abi 会拼进 Remove-Item -Recurse 的
 # BuildDir 路径）。

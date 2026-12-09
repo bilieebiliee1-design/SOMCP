@@ -130,9 +130,9 @@ jobs:
             third_party/lief-build
           # Key derived from the build script, cross templates and CMakeLists:
           # any change to how the archives are produced invalidates the cache.
-          key: native-linux-${{ hashFiles('build-native-android.sh', 'tools/toolchains/rizin-cross-*.ini', 'rizin-native.ini', 'app/src/main/cpp/CMakeLists.txt') }}-ndk29-rizin091
+          key: native-linux-${{ hashFiles('tools/native/build-native-android.sh', 'tools/toolchains/rizin-cross-*.ini', 'tools/toolchains/rizin-native.ini', 'app/src/main/cpp/CMakeLists.txt') }}-ndk29-rizin091
       - name: Build native backends (Rizin + LIEF)
-        run: bash build-native-android.sh
+        run: bash tools/native/build-native-android.sh
       - name: Build Blutter runners (best-effort)
         continue-on-error: true
         run: |

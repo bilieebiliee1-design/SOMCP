@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Why no native tree here: this Gradle-only job does reach
-          # third_party/ (preBuild -> buildUnidbgNative -> build-unidbg-native.sh),
+          # third_party/ (preBuild -> buildUnidbgNative -> tools/native/build-unidbg-native.sh),
           # but that failure is downgraded to a warning by the Gradle task, so the
           # job stays green with or without the submodules. Initialising them would
           # only add minutes of cloning and put the job at the mercy of pins.

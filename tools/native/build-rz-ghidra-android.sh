@@ -40,7 +40,7 @@ if [ -z "$NDK_ROOT" ] || [ ! -d "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64
     exit 1
 fi
 
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 RIZIN_SRC="third_party/rizin-src"

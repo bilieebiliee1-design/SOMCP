@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
-# submodule-utils.sh — init-submodules.sh 与 build-rz-ghidra-android.sh 共用的
+# submodule-utils.sh — init-submodules.sh 与 tools/native/build-rz-ghidra-android.sh 共用的
 # 子模块工具函数。source 进来用，不单独执行。
 #
 # 两处脚本都要「按分支名取对象、再本地校验 gitlink 的 SHA」，这份实现只写一遍：
@@ -82,7 +82,7 @@ heal_submodule_checkout() {
 #   shell —— 在命令替换里它退的是那个子 shell，父进程拿到空串继续跑，失败就被降级
 #   成一句没有归因的空值错误。本文件所有以 exit 1 表达失败的函数（pin_of、
 #   fetch_pin、check_submodules）都遵守这条约定，调用点也一律直接调用。
-#   这是「pin 从哪来」的唯一入口：fetch_pin 与 build-rz-ghidra-android.sh 的兜底
+#   这是「pin 从哪来」的唯一入口：fetch_pin 与 tools/native/build-rz-ghidra-android.sh 的兜底
 #   clone 都走它。
 #
 #   这里**故意没有**「回落 pin」。上一版试过：<repo> 自己的 HEAD 里没有这条 gitlink 时
@@ -156,7 +156,7 @@ pin_of() {
 #   不覆盖已有目录，即便 git status 干净，也可能有本地提交或被忽略的文件。
 #
 #   临时目录不用 EXIT trap 清理：EXIT trap 是单槽位，本函数里设一个会把调用方的
-#   （build-rz-ghidra-android.sh 兜底 clone 那个）覆盖掉且不还原。改用显式清理。
+#   （tools/native/build-rz-ghidra-android.sh 兜底 clone 那个）覆盖掉且不还原。改用显式清理。
 fetch_pin() {
     local repo="$1" path="$2" branch="$3" prefix="$4" src_url="${5:-}"
     local want url tmp
@@ -297,7 +297,7 @@ check_submodules() {
 #   这件事本身它看不出来 —— 它会老老实实把错树里的 pin 读出来、置备好、报成功。空壳能靠
 #   heal_submodule_checkout 救回，但工作树是满的、只是停在别的提交上（本地构建的人的常见
 #   状态）时没人救，而这种状态恰恰会编译出与校验不一致的树。
-#   tools/init-submodules.sh 有 check_submodules 兜 status 的 `+`；build-rz-ghidra-android.sh
+#   tools/init-submodules.sh 有 check_submodules 兜 status 的 `+`；tools/native/build-rz-ghidra-android.sh
 #   只调 fetch_pin，没有那一道，所以它自己必须补这一次核对。
 #   必须直接调用（同 pin_of）：失败用 exit 1 表达，放进 $( ) 会被子 shell 吃掉。
 check_gitlinks() {

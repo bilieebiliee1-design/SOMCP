@@ -69,6 +69,7 @@ Debug APK 在 `app/build/outputs/apk/debug/`；Release 构建产物在 `app/buil
 | [`app/src/main/java`](app/src/main/java/) | Android 界面、MCP 服务、文件工作区与 Kotlin 后端适配 |
 | [`app/src/main/cpp`](app/src/main/cpp/) | JNI 绑定与原生后端集成 |
 | [`app/src/test`](app/src/test/) | JVM 单元测试和测试资源 |
+| [`tools/native/`](tools/native/) | Linux、Windows 和 WSL 原生构建及验证入口 |
 | [`docs/`](docs/) | 后端说明、发布记录及其他文档 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 版本变更记录 |
 

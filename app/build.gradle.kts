@@ -173,7 +173,7 @@ android {
     // unicorn inside the jars are linux_64 / linux_aarch64 only). They must
     // be cross-compiled from the in-repo submodules and dropped into
     // src/main/jniLibs/<abi>/. Make that the default, "normal" packaging path
-    // so the APK always bundles them (build-unidbg-native.ps1 does the work).
+    // so the APK always bundles them (tools/native/build-unidbg-native.ps1 does the work).
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -217,8 +217,8 @@ android {
 // (net.java.dev.jna:jna) and needs no action.
 //
 // Wire the cross-compile into the build so the libs are bundled "normally"
-// instead of relying on a manual, easily-forgotten build-unidbg-native.ps1 /
-// build-unidbg-native.sh invocation. The task is non-fatal: if NDK / submodules
+// instead of relying on a manual, easily-forgotten tools/native/build-unidbg-native.ps1 /
+// tools/native/build-unidbg-native.sh invocation. The task is non-fatal: if NDK / submodules
 // / ninja are missing it logs a warning and the APK still builds (Unidbg then
 // falls back to EMULATOR_UNAVAILABLE, i.e. today's behaviour). On a properly
 // provisioned build machine the libs are produced automatically for every ABI
@@ -296,7 +296,7 @@ abstract class UnidbgNativeBuildTask : DefaultTask() {
                     "ninja, or the third_party/* submodules are missing. The APK will be built " +
                     "WITHOUT these libs and Unidbg will report EMULATOR_UNAVAILABLE. " +
                     "Run 'git submodule update --init --recursive', install NDK 29 + ninja " +
-                        "(and chmod +x build-unidbg-native.sh on Linux/macOS), then rebuild."
+                        "(and chmod +x tools/native/build-unidbg-native.sh on Linux/macOS), then rebuild."
             )
         }
     }
@@ -305,7 +305,7 @@ abstract class UnidbgNativeBuildTask : DefaultTask() {
 val unidbgNativeLibs = listOf("capstone", "keystone", "unicorn")
 val nativeBuildOnWindows = System.getProperty("os.name").lowercase().contains("windows")
 val unidbgNativeScript = rootProject.file(
-    if (nativeBuildOnWindows) "build-unidbg-native.ps1" else "build-unidbg-native.sh"
+    if (nativeBuildOnWindows) "tools/native/build-unidbg-native.ps1" else "tools/native/build-unidbg-native.sh"
 )
 
 val buildUnidbgNative = tasks.register<UnidbgNativeBuildTask>("buildUnidbgNative") {

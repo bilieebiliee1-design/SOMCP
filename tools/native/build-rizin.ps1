@@ -20,7 +20,7 @@ $ErrorActionPreference = "Continue"
 #     @NDK_ROOT@ / @HOST_TOOLS@ placeholders; this script substitutes the
 #     real paths and writes concrete files into the meson build dir.
 
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptDir = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 # This script lives at the repository root; the project dir IS the script dir.
 $ProjectDir = $ScriptDir
 
@@ -245,7 +245,7 @@ if (-not $crossFull.StartsWith($sdFull, [System.StringComparison]::OrdinalIgnore
     throw "[build-rizin] Cross-file must reside under $ScriptDir (got '$CrossFile')."
 }
 if (-not (Test-Path $CrossTemplate)) { throw "[build-rizin] Cross-file template not found: $CrossTemplate" }
-$NativeTemplate = Join-Path $ScriptDir "rizin-native.ini"
+$NativeTemplate = Join-Path $ScriptDir "tools/toolchains/rizin-native.ini"
 if (-not (Test-Path $NativeTemplate)) { throw "[build-rizin] Native-file template not found: $NativeTemplate" }
 
 # --- Prepare build dir ---

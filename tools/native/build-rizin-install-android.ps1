@@ -6,7 +6,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $VsShell = "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\Launch-VsDevShell.ps1"
 & $VsShell -Arch amd64 -HostArch amd64
 if ($LASTEXITCODE -ne 0) { throw "Failed to initialize MSVC shell" }
@@ -35,7 +35,7 @@ New-Item -ItemType Directory -Path $Prefix | Out-Null
 Write-Host "[build-rizin-install] prefix=$MesonPrefix"
 meson setup $BuildDir "..\rizin-src" `
     --cross-file $CrossFile `
-    --native-file rizin-native.ini `
+    --native-file tools/toolchains/rizin-native.ini `
     --prefix $MesonPrefix `
     --default-library shared `
     -Dblob=true `

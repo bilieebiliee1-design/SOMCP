@@ -20,7 +20,7 @@
 # artifacts themselves -- build.yml, release.yml and test-v5..v11 (9 files), all
 # via tools/init-submodules.sh. The Gradle-only ones (test.yml, test-v2..v4) do
 # not init submodules: their jobs do reach third_party/ (preBuild ->
-# buildUnidbgNative -> build-unidbg-native.sh, which fails on the first ABI when
+# buildUnidbgNative -> tools/native/build-unidbg-native.sh, which fails on the first ABI when
 # those dirs are absent), but app/build.gradle.kts:290 catches that and only logs
 # the :291-296 warning, so initializing the native tree there would buy no signal
 # -- only cloning time and pins to be red about.
@@ -33,7 +33,7 @@
 #
 # The `branch =` below only decides which history is fetched. The tree that
 # actually gets built is always the gitlink SHA recorded in HEAD -- both
-# tools/init-submodules.sh and build-rz-ghidra-android.sh detach to it. Do not
+# tools/init-submodules.sh and tools/native/build-rz-ghidra-android.sh detach to it. Do not
 # introduce a second pin: two pins drift, and then the pin you read is not the
 # pin you compile.
 # ---------------------------------------------------------------------------

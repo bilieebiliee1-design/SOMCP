@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $Source = Join-Path $Root "third_party\rz-ghidra"
 $Build = Join-Path $Root "third_party\rz-ghidra-build-$Abi"
 $Install = Join-Path $Root "third_party\rz-ghidra-install-$Abi"

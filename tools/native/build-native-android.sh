@@ -15,6 +15,8 @@
 # Idempotent: if every ABI's archives are already present (e.g. restored from
 # the actions/cache step), the script exits immediately without rebuilding.
 set -euo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd -- "$ROOT"
 
 # --- Locate the Android NDK ---
 NDK_ROOT="${ANDROID_NDK_HOME:-}"

@@ -19,6 +19,7 @@
 | --- | --- |
 | Android 应用 | [版本目录](../gradle/libs.versions.toml)收拢外部依赖和插件坐标；[应用模块配置](../app/build.gradle.kts)选择依赖、SDK 和 ABI；[项目设置](../settings.gradle.kts)声明依赖仓库 |
 | 原生依赖 | [.gitmodules](../.gitmodules)记录上游地址和本地路径，**实际提交版本由父仓库的 gitlink 固定**。先核对版本，再判断 [third_party/](../third_party/) 下的补丁是否仍需保留 |
+| 原生构建脚本 | [tools/native/](../tools/native/) 集中收录 Linux、Windows 和 WSL 的构建及验证入口。仓库根目录只保留项目配置与文档。 |
 | 原生工具链 | [tools/toolchains/](../tools/toolchains/) 集中保存各 Android ABI 的交叉编译模板；本机 WSL 配置构建时生成到 `build/`。 |
 | 预编译组件 | [app/libs/](../app/libs/) 和 [app/src/main/jniLibs/](../app/src/main/jniLibs/) 包含随项目分发的构建输入，不是可以按后缀整批清理的缓存 |
 | 正式发布 | [发布工作流](../.github/workflows/release.yml)记录打包和产物验证步骤。要复核旧版，请打开**该发布标签**下的配置，而不是默认分支上的版本 |

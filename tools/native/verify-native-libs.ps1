@@ -13,7 +13,8 @@ if (-not (Test-Path $ReadElf)) {
     }
 }
 
-$base = Join-Path $PSScriptRoot 'app\build\intermediates\stripped_native_libs\release\stripReleaseDebugSymbols\out\lib'
+$RepositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+$base = Join-Path $RepositoryRoot 'app\build\intermediates\stripped_native_libs\release\stripReleaseDebugSymbols\out\lib'
 $abis = @('arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64')
 $pattern = '^(rz_|Rz|ZSTD_|LZ4_|XXH_|sdb_|ht_|PJ_)'
 $failed = $false
